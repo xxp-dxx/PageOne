@@ -1,0 +1,323 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public writer profile, E2EE public key, and writing streak metrics.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID matching document ID." },
+        "username": { "type": "string", "description": "Unique lowercase handle (3-20 chars) or empty before claim." },
+        "displayName": { "type": "string", "description": "Non-unique writer display name." },
+        "bio": { "type": "string", "description": "Writer biography." },
+        "avatarUrl": { "type": "string", "description": "Profile picture URL or compressed Data URI." },
+        "externalLinks": { "type": "array", "description": "Up to 5 validated external links." },
+        "publicKey": { "type": "string", "description": "Base64 X.509 EC P-256 public key for E2EE chat." },
+        "keyFingerprint": { "type": "string", "description": "Human-readable key fingerprint." },
+        "followersCount": { "type": "integer", "description": "Total follower count." },
+        "followingCount": { "type": "integer", "description": "Total following count." },
+        "currentStreak": { "type": "integer", "description": "Active daily writing streak." },
+        "longestStreak": { "type": "integer", "description": "Longest recorded writing streak." },
+        "streakFreezes": { "type": "integer", "description": "Available streak freeze shields." },
+        "lastEntryDate": { "type": "string", "description": "ISO yyyy-MM-dd date of last entry." },
+        "badges": { "type": "array", "description": "Unlocked milestone badge IDs." },
+        "discoverable": { "type": "boolean", "description": "Whether profile can be listed in discovery." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["uid", "username", "displayName", "discoverable", "createdAt", "updatedAt"]
+    },
+    "PrivateSettings": {
+      "title": "PrivateSettings",
+      "description": "Owner-only PII, GDPR consent, notification preferences, blocklist, affinity weights, and 5 free boost allowance.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "email": { "type": "string" },
+        "gdprPersonalizedFeed": { "type": "boolean" },
+        "termsAccepted": { "type": "boolean" },
+        "notificationsEnabled": { "type": "boolean" },
+        "streakReminderHour": { "type": "integer" },
+        "reducedMotion": { "type": "boolean" },
+        "highContrastGlass": { "type": "boolean" },
+        "appTheme": { "type": "string", "enum": ["LIGHT_BLUE_BLACK", "YELLOW_BLACK", "BLACK_WHITE", "SEPIA"] },
+        "blockedUids": { "type": "array" },
+        "mutedUids": { "type": "array" },
+        "tagAffinities": { "type": "object" },
+        "authorAffinities": { "type": "object" },
+        "seenEntryIds": { "type": "array" },
+        "freeBoostsRemaining": { "type": "integer", "description": "Remaining free 24-hour algorithm boosts (max 5 per account)." },
+        "totalBoostsUsed": { "type": "integer", "description": "Total algorithm boosts activated by this account." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "gdprPersonalizedFeed", "termsAccepted", "createdAt", "updatedAt"]
+    },
+    "UsernameClaim": {
+      "title": "UsernameClaim",
+      "description": "Atomic unique lowercase handle reservation.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "createdAt"]
+    },
+    "FollowingRelation": {
+      "title": "FollowingRelation",
+      "description": "Followed writer record with last viewed timestamp for unread ring.",
+      "type": "object",
+      "properties": {
+        "targetUid": { "type": "string" },
+        "targetUsername": { "type": "string" },
+        "targetDisplayName": { "type": "string" },
+        "targetAvatarUrl": { "type": "string" },
+        "lastViewedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["targetUid", "createdAt"]
+    },
+    "FollowerRelation": {
+      "title": "FollowerRelation",
+      "description": "Follower record under target writer.",
+      "type": "object",
+      "properties": {
+        "followerUid": { "type": "string" },
+        "followerUsername": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["followerUid", "createdAt"]
+    },
+    "UserReactionRef": {
+      "title": "UserReactionRef",
+      "description": "Owner-scoped like or bookmark reference.",
+      "type": "object",
+      "properties": {
+        "entryId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["entryId", "createdAt"]
+    },
+    "AnalyticsSnapshot": {
+      "title": "AnalyticsSnapshot",
+      "description": "Owner-scoped daily creator analytics snapshot.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "dateKey": { "type": "string" },
+        "followersCount": { "type": "integer" },
+        "impressions": { "type": "integer" },
+        "deepReads": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "dateKey", "followersCount", "impressions", "deepReads", "updatedAt"]
+    },
+    "DiaryEntry": {
+      "title": "DiaryEntry",
+      "description": "Multimedia social diary entry with dwell-time telemetry and optional 24h algorithm boost.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string" },
+        "authorUsername": { "type": "string" },
+        "authorDisplayName": { "type": "string" },
+        "authorAvatarUrl": { "type": "string" },
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "mood": { "type": "string" },
+        "weather": { "type": "string" },
+        "tags": { "type": "array" },
+        "mediaUrls": { "type": "array" },
+        "videoUrl": { "type": "string" },
+        "glassPreset": { "type": "string", "enum": ["AURORA", "AMBER", "MIDNIGHT", "FROST"] },
+        "visibility": { "type": "string", "enum": ["PUBLIC", "FOLLOWERS", "PRIVATE"] },
+        "likesCount": { "type": "integer" },
+        "commentsCount": { "type": "integer" },
+        "bookmarksCount": { "type": "integer" },
+        "impressions": { "type": "integer" },
+        "deepReads": { "type": "integer" },
+        "totalDwellMs": { "type": "integer" },
+        "completedReads": { "type": "integer" },
+        "boostedUntil": { "type": "string", "format": "date-time" },
+        "boostCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "title", "body", "mood", "glassPreset", "visibility", "createdAt", "updatedAt"]
+    },
+    "Book": {
+      "title": "Book",
+      "description": "Multi-chapter book with cover image, blurb, genre, and optional 24h algorithm boost.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string" },
+        "authorUsername": { "type": "string" },
+        "authorDisplayName": { "type": "string" },
+        "authorAvatarUrl": { "type": "string" },
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "blurb": { "type": "string" },
+        "coverUrl": { "type": "string" },
+        "genre": { "type": "string" },
+        "tags": { "type": "array" },
+        "visibility": { "type": "string", "enum": ["PUBLIC", "FOLLOWERS", "PRIVATE"] },
+        "chapterCount": { "type": "integer" },
+        "likesCount": { "type": "integer" },
+        "readsCount": { "type": "integer" },
+        "boostedUntil": { "type": "string", "format": "date-time" },
+        "boostCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "title", "blurb", "genre", "visibility", "chapterCount", "createdAt", "updatedAt"]
+    },
+    "BookChapter": {
+      "title": "BookChapter",
+      "description": "Individual chapter belonging to a multi-chapter Book.",
+      "type": "object",
+      "properties": {
+        "bookId": { "type": "string" },
+        "bookAuthorId": { "type": "string" },
+        "bookVisibility": { "type": "string", "enum": ["PUBLIC", "FOLLOWERS", "PRIVATE"] },
+        "chapterNumber": { "type": "integer" },
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "wordCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["bookId", "bookAuthorId", "bookVisibility", "chapterNumber", "title", "body", "createdAt", "updatedAt"]
+    },
+    "EntryComment": {
+      "title": "EntryComment",
+      "description": "Comment or reply on a diary entry.",
+      "type": "object",
+      "properties": {
+        "entryId": { "type": "string" },
+        "entryAuthorId": { "type": "string" },
+        "entryVisibility": { "type": "string" },
+        "authorId": { "type": "string" },
+        "authorUsername": { "type": "string" },
+        "authorDisplayName": { "type": "string" },
+        "authorAvatarUrl": { "type": "string" },
+        "parentCommentId": { "type": "string" },
+        "body": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["entryId", "entryAuthorId", "entryVisibility", "authorId", "body", "createdAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "1-to-1 E2EE conversation metadata.",
+      "type": "object",
+      "properties": {
+        "participantUids": { "type": "array" },
+        "participantNames": { "type": "object" },
+        "participantUsernames": { "type": "object" },
+        "participantAvatars": { "type": "object" },
+        "participantPublicKeys": { "type": "object" },
+        "lastMessageCiphertext": { "type": "string" },
+        "lastMessageIv": { "type": "string" },
+        "lastSenderId": { "type": "string" },
+        "lastMessageAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["participantUids", "createdAt", "updatedAt"]
+    },
+    "EncryptedMessage": {
+      "title": "EncryptedMessage",
+      "description": "AES-256-GCM encrypted direct message payload.",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string" },
+        "participantUids": { "type": "array" },
+        "ciphertext": { "type": "string" },
+        "iv": { "type": "string" },
+        "senderPublicKey": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderId", "participantUids", "ciphertext", "iv", "senderPublicKey", "createdAt"]
+    },
+    "ModerationReport": {
+      "title": "ModerationReport",
+      "description": "UGC safety report submitted by a user.",
+      "type": "object",
+      "properties": {
+        "reporterId": { "type": "string" },
+        "targetType": { "type": "string", "enum": ["ENTRY", "BOOK", "COMMENT", "USER", "MESSAGE"] },
+        "targetId": { "type": "string" },
+        "targetAuthorId": { "type": "string" },
+        "reason": { "type": "string" },
+        "details": { "type": "string" },
+        "status": { "type": "string", "enum": ["OPEN"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterId", "targetType", "targetId", "targetAuthorId", "reason", "status", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Public writer profiles and E2EE public keys."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/PrivateSettings" },
+      "description": "Private PII, GDPR settings, blocklist, affinity weights, and free boost quota."
+    },
+    "/users/{userId}/following/{targetUid}": {
+      "schema": { "$ref": "#/entities/FollowingRelation" },
+      "description": "Writers followed by userId."
+    },
+    "/users/{userId}/followers/{followerUid}": {
+      "schema": { "$ref": "#/entities/FollowerRelation" },
+      "description": "Followers of userId."
+    },
+    "/users/{userId}/likes/{entryId}": {
+      "schema": { "$ref": "#/entities/UserReactionRef" },
+      "description": "Diary entries liked by userId."
+    },
+    "/users/{userId}/bookLikes/{bookId}": {
+      "schema": { "$ref": "#/entities/UserReactionRef" },
+      "description": "Books liked by userId."
+    },
+    "/users/{userId}/bookmarks/{entryId}": {
+      "schema": { "$ref": "#/entities/UserReactionRef" },
+      "description": "Diary entries bookmarked by userId."
+    },
+    "/users/{userId}/analyticsSnapshots/{dateKey}": {
+      "schema": { "$ref": "#/entities/AnalyticsSnapshot" },
+      "description": "Daily creator follower and engagement snapshots."
+    },
+    "/usernames/{handle}": {
+      "schema": { "$ref": "#/entities/UsernameClaim" },
+      "description": "Atomic unique lowercase handle registry."
+    },
+    "/entries/{entryId}": {
+      "schema": { "$ref": "#/entities/DiaryEntry" },
+      "description": "Multimedia social diary entries."
+    },
+    "/entries/{entryId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/EntryComment" },
+      "description": "Comments and replies on diary entries."
+    },
+    "/books/{bookId}": {
+      "schema": { "$ref": "#/entities/Book" },
+      "description": "Multi-chapter books with cover art and boost metadata."
+    },
+    "/books/{bookId}/chapters/{chapterId}": {
+      "schema": { "$ref": "#/entities/BookChapter" },
+      "description": "Ordered chapters belonging to a book."
+    },
+    "/conversations/{chatId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "1-to-1 E2EE chat threads."
+    },
+    "/conversations/{chatId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/EncryptedMessage" },
+      "description": "AES-256-GCM encrypted direct messages."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/ModerationReport" },
+      "description": "UGC moderation reports."
+    }
+  }
+}

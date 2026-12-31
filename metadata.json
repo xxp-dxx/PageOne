@@ -1,0 +1,6 @@
+{
+  "name": "Page One",
+  "description": "Multimedia social diary platform with four distinct themes, E2EE letters, creator analytics, and daily writing streaks.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
